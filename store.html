@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NextStore | Premium Digital Assets</title>
+    
+    <!-- Шрифт Manrope -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-gray: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: var(--bg);
+            color: var(--primary);
+            overflow-x: hidden;
+        }
+
+        /* --- UI UTILS --- */
+        .badge-new { background: #10b981; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; position: absolute; top: 10px; left: 10px; z-index: 2; }
+        .badge-sale { background: #ef4444; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; position: absolute; top: 10px; left: 10px; z-index: 2; }
+
+        /* --- NAVBAR --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo { font-weight: 800; font-size: 1.5rem; color: var(--primary); text-decoration: none; letter-spacing: -1px; }
+        .logo span { color: var(--accent); }
+
+        .nav-actions { display: flex; gap: 20px; align-items: center; }
+        
+        .cart-btn-wrap { position: relative; cursor: pointer; }
+        .cart-count { 
+            position: absolute; top: -8px; right: -8px; 
+            background: var(--accent); color: white; 
+            font-size: 0.7rem; font-weight: bold; 
+            width: 18px; height: 18px; border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .back-btn { text-decoration: none; color: var(--text-gray); font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
+        .back-btn:hover { color: var(--primary); }
+
+        /* --- HERO --- */
+        .hero {
+            margin: 20px 5%;
+            height: 400px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 80px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-content { z-index: 2; max-width: 500px; }
+        .hero h1 { font-size: 3.5rem; line-height: 1.1; margin-bottom: 20px; letter-spacing: -1px; }
+        .hero p { color: #94a3b8; margin-bottom: 30px; font-size: 1.1rem; }
+        .cta-btn { 
+            padding: 15px 35px; background: var(--accent); color: white; 
+            text-decoration: none; border-radius: 12px; font-weight: 600; 
+            transition: 0.3s; display: inline-block;
+        }
+        .cta-btn:hover { background: #1d4ed8; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3); }
+        .hero-decor { position: absolute; right: -50px; bottom: -50px; font-size: 20rem; opacity: 0.05; transform: rotate(-15deg); }
+
+        /* --- МАГАЗИН --- */
+        .container { padding: 60px 5%; }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .section-title { font-size: 2rem; font-weight: 800; letter-spacing: -1px; }
+        .filter-tags { display: flex; gap: 10px; }
+        .tag { padding: 8px 16px; border-radius: 20px; background: white; border: 1px solid var(--border); color: var(--text-gray); cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
+        .tag.active, .tag:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 30px; }
+
+        .product-card {
+            background: var(--card-bg); border-radius: 20px; overflow: hidden; border: 1px solid transparent; transition: 0.3s; position: relative; cursor: pointer;
+        }
+        .product-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.08); border-color: var(--border); }
+        .img-wrap { height: 220px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 4rem; color: #cbd5e1; position: relative; transition: 0.3s; }
+        .product-card:hover .img-wrap { background: #e2e8f0; color: var(--accent); }
+        .add-btn {
+            position: absolute; bottom: 15px; right: 15px; width: 40px; height: 40px; border-radius: 50%;
+            background: white; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); color: var(--primary); font-size: 1.2rem;
+            cursor: pointer; opacity: 0; transform: translateY(10px); transition: 0.3s; display: flex; align-items: center; justify-content: center;
+        }
+        .add-btn:hover { background: var(--accent); color: white; }
+        .product-card:hover .add-btn { opacity: 1; transform: translateY(0); }
+        .card-info { padding: 20px; }
+        .rating { color: #fbbf24; font-size: 0.8rem; margin-bottom: 5px; }
+        .category { font-size: 0.75rem; text-transform: uppercase; color: var(--text-gray); font-weight: 700; margin-bottom: 5px; }
+        .title { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; line-height: 1.4; }
+        .price-row { display: flex; justify-content: space-between; align-items: center; }
+        .price { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+        .old-price { font-size: 0.9rem; text-decoration: line-through; color: var(--text-gray); margin-left: 10px; }
+
+        /* --- КОРЗИНА (SIDEBAR) --- */
+        .cart-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+            z-index: 900; opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .cart-overlay.open { opacity: 1; visibility: visible; }
+        .cart-sidebar {
+            position: fixed; top: 0; right: 0; width: 400px; height: 100%;
+            background: white; z-index: 1000; padding: 30px; box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+            transform: translateX(100%); transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex; flex-direction: column;
+        }
+        .cart-overlay.open .cart-sidebar { transform: translateX(0); }
+        .cart-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .cart-items { flex: 1; overflow-y: auto; padding: 20px 0; display: flex; flex-direction: column; gap: 20px; }
+        .cart-item { display: flex; gap: 15px; align-items: center; }
+        .cart-item-img { width: 60px; height: 60px; background: #f1f5f9; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #94a3b8; }
+        .cart-item-info { flex: 1; }
+        .cart-item-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+        .cart-item-price { font-size: 0.9rem; color: var(--text-gray); }
+        .remove-item { color: #ef4444; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
+        .cart-footer { padding-top: 20px; border-top: 1px solid var(--border); }
+        .total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 1.2rem; font-weight: 800; }
+        .checkout-btn { 
+            width: 100%; padding: 18px; background: var(--primary); color: white; border: none; 
+            border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.3s; 
+        }
+        .checkout-btn:hover { background: var(--accent); }
+
+        /* --- НОВОЕ МОДАЛЬНОЕ ОКНО ОПЛАТЫ (Pop-up) --- */
+        .checkout-modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+            z-index: 2000; opacity: 0; visibility: hidden; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .checkout-modal-overlay.active { opacity: 1; visibility: visible; }
+        
+        .checkout-modal {
+            background: white; width: 400px; padding: 40px; text-align: center;
+            border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transform: scale(0.8); transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .checkout-modal-overlay.active .checkout-modal { transform: scale(1); }
+
+        .modal-icon {
+            width: 80px; height: 80px; background: #eff6ff; color: var(--accent);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; margin: 0 auto 20px auto;
+        }
+
+        .modal-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 10px; color: var(--primary); }
+        .modal-text { color: var(--text-gray); font-size: 1rem; line-height: 1.6; margin-bottom: 30px; }
+
+        .modal-btn {
+            background: var(--primary); color: white; border: none;
+            padding: 15px 30px; border-radius: 12px; font-weight: 700; cursor: pointer;
+            width: 100%; font-size: 1rem; transition: 0.3s;
+        }
+        .modal-btn:hover { background: var(--accent); }
+
+        @media (max-width: 768px) {
+            .hero { flex-direction: column; padding: 40px 20px; text-align: center; height: auto; }
+            .cart-sidebar { width: 100%; }
+            .checkout-modal { width: 90%; padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Hub</a>
+            <a href="#" class="logo">NEXT<span>STORE</span></a>
+        </div>
+        <div class="nav-actions">
+            <div class="cart-btn-wrap" onclick="toggleCart()">
+                <i class="fas fa-shopping-bag" style="font-size: 1.4rem;"></i>
+                <span class="cart-count" id="badgeCount">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SIDEBAR КОРЗИНА -->
+    <div class="cart-overlay" id="cartOverlay">
+        <div class="cart-sidebar" onclick="event.stopPropagation()">
+            <div class="cart-header">
+                <h2>Your Cart <span style="font-size: 1rem; color: #94a3b8; font-weight: 500;" id="cartItemCount">(0)</span></h2>
+                <i class="fas fa-times close-cart" onclick="toggleCart()"></i>
+            </div>
+            <div class="cart-items" id="cartItemsContainer">
+                <div class="empty-cart-msg" style="text-align: center; color: #94a3b8; margin-top: 50px;">Your cart is empty.</div>
+            </div>
+            <div class="cart-footer">
+                <div class="total-row"><span>Total:</span><span id="cartTotal">$0.00</span></div>
+                <!-- КНОПКА ВЫЗЫВАЕТ НОВУЮ МОДАЛКУ -->
+                <button class="checkout-btn" onclick="openCheckout()">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- КРЕАТИВНОЕ МОДАЛЬНОЕ ОКНО ОПЛАТЫ -->
+    <div class="checkout-modal-overlay" id="checkoutModal">
+        <div class="checkout-modal">
+            <div class="modal-icon">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <div class="modal-title">Whoa, Big Spender! 🤑</div>
+            <p class="modal-text">
+                I'm flattered you want to buy these pixels, but this is a <b>Demo Store</b>. 
+                <br><br>
+                Your credit card is safe here. If this were real, you'd be broke by now! Better hire me to build a real store for you instead. 😉
+            </p>
+            <button class="modal-btn" onclick="closeCheckout()">Got it, nice skills!</button>
+        </div>
+    </div>
+
+    <!-- BANNER -->
+    <section class="hero" data-aos="fade-up">
+        <div class="hero-content">
+            <h1>Digital Assets<br>For Developers</h1>
+            <p>Premium scripts, bots, and UI kits to speed up your workflow. Instant delivery.</p>
+            <a href="#store" class="cta-btn">View Collection</a>
+        </div>
+        <i class="fas fa-cubes hero-decor"></i>
+    </section>
+
+    <!-- STORE SECTION -->
+    <div class="container" id="store">
+        <div class="toolbar">
+            <h2 class="section-title">Trending Items</h2>
+            <div class="filter-tags">
+                <div class="tag active">All Items</div>
+                <div class="tag">Telegram Bots</div>
+                <div class="tag">Scripts</div>
+            </div>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init();
+
+        const products = [
+            { id: 1, name: "E-Commerce Bot", category: "Python / Aiogram", price: 149.00, oldPrice: 199.00, icon: "fa-robot", badge: "SALE" },
+            { id: 2, name: "Crypto Tracker", category: "Web App", price: 89.00, icon: "fa-chart-line", badge: "NEW" },
+            { id: 3, name: "Portfolio Template", category: "HTML / CSS", price: 49.00, icon: "fa-code" },
+            { id: 4, name: "Admin Dashboard", category: "React / Vue", price: 120.00, icon: "fa-columns" },
+            { id: 5, name: "Data Parser Pro", category: "Python Script", price: 75.00, icon: "fa-database" },
+            { id: 6, name: "SEO Tools Pack", category: "Utility", price: 199.00, icon: "fa-search-dollar", badge: "HOT" },
+            { id: 7, name: "Payment Gateway", category: "Integration", price: 150.00, icon: "fa-credit-card" },
+            { id: 8, name: "Game Bot Engine", category: "Python", price: 250.00, icon: "fa-gamepad", badge: "NEW" }
+        ];
+
+        const grid = document.getElementById('productsGrid');
+        products.forEach(p => {
+            let badgeHTML = p.badge ? `<div class="${p.badge === 'SALE' ? 'badge-sale' : 'badge-new'}">${p.badge}</div>` : '';
+            let priceHTML = p.oldPrice ? `<span>$${p.price}</span> <span class="old-price">$${p.oldPrice}</span>` : `<span>$${p.price}</span>`;
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.setAttribute('data-aos', 'fade-up');
+            card.innerHTML = `
+                ${badgeHTML}
+                <div class="img-wrap"><i class="fas ${p.icon}"></i><button class="add-btn" onclick="addToCart(${p.id})"><i class="fas fa-plus"></i></button></div>
+                <div class="card-info">
+                    <div class="category">${p.category}</div>
+                    <div class="title">${p.name}</div>
+                    <div class="rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <div class="price-row"><div class="price">${priceHTML}</div></div>
+                </div>`;
+            grid.appendChild(card);
+        });
+
+        let cart = [];
+
+        function toggleCart() {
+            const overlay = document.getElementById('cartOverlay');
+            overlay.classList.toggle('open');
+        }
+        
+        document.getElementById('cartOverlay').addEventListener('click', function(e) {
+            if (e.target === this) toggleCart();
+        });
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push(product);
+            updateCartUI();
+            if(!document.getElementById('cartOverlay').classList.contains('open')) {
+                toggleCart();
+            }
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cartItemsContainer');
+            const totalEl = document.getElementById('cartTotal');
+            const badgeCount = document.getElementById('badgeCount');
+            const headerCount = document.getElementById('cartItemCount');
+            
+            badgeCount.innerText = cart.length;
+            headerCount.innerText = `(${cart.length})`;
+            container.innerHTML = '';
+
+            let totalPrice = 0;
+            if (cart.length === 0) {
+                container.innerHTML = '<div class="empty-cart-msg" style="text-align: center; color: #94a3b8; margin-top: 50px;">Your cart is empty.</div>';
+            } else {
+                cart.forEach((item, index) => {
+                    totalPrice += item.price;
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'cart-item';
+                    itemEl.innerHTML = `
+                        <div class="cart-item-img"><i class="fas ${item.icon}"></i></div>
+                        <div class="cart-item-info"><div class="cart-item-title">${item.name}</div><div class="cart-item-price">$${item.price.toFixed(2)}</div></div>
+                        <i class="fas fa-trash remove-item" onclick="removeFromCart(${index})"></i>`;
+                    container.appendChild(itemEl);
+                });
+            }
+            totalEl.innerText = '$' + totalPrice.toFixed(2);
+        }
+
+        // --- ЛОГИКА НОВОЙ МОДАЛКИ ---
+        function openCheckout() {
+            if(cart.length === 0) {
+                alert("Add something to cart first!"); // Оставим простой алерт только если пусто
+                return;
+            }
+            // Закрываем шторку корзины
+            toggleCart();
+            // Открываем красивую модалку
+            document.getElementById('checkoutModal').classList.add('active');
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>

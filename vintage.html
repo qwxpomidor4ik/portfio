@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Craft Code | Portfolio</title>
+    
+    <!-- Шрифты: Rye (Вестерн/Крафт) и Roboto Slab (Текст) -->
+    <link href="https://fonts.googleapis.com/css2?family=Rye&family=Roboto+Slab:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #e6dac3;       /* Цвет крафтовой бумаги */
+            --ink: #2b2b2b;      /* Угольный черный */
+            --rust: #a04000;     /* Ржавый акцент */
+            --paper-texture: url("https://www.transparenttextures.com/patterns/cream-paper.png");
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: var(--paper-texture); /* Текстура бумаги */
+            color: var(--ink);
+            font-family: 'Roboto Slab', serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        /* --- КУРСОР (ПЕРО) --- */
+        #cursor {
+            width: 20px;
+            height: 20px;
+            background: var(--rust);
+            position: fixed;
+            top: 0; left: 0;
+            transform: translate(-50%, -50%) rotate(45deg); /* Ромб */
+            pointer-events: none;
+            z-index: 99999;
+            mix-blend-mode: multiply;
+        }
+
+        /* --- КНОПКА НАЗАД (ЛЕНТА) --- */
+        .back-ribbon {
+            position: fixed;
+            top: 20px; left: -10px;
+            background: var(--ink);
+            color: #fff;
+            padding: 10px 30px 10px 20px;
+            font-family: 'Rye', serif;
+            text-decoration: none;
+            font-size: 0.9rem;
+            z-index: 100;
+            clip-path: polygon(0 0, 100% 0, 90% 50%, 100% 100%, 0 100%); /* Форма ленты */
+            transition: 0.3s;
+            box-shadow: 5px 5px 0 rgba(0,0,0,0.2);
+        }
+        .back-ribbon:hover {
+            padding-left: 30px;
+            background: var(--rust);
+        }
+
+        /* --- ОСНОВНОЙ ЛЕЙБЛ (ГЛАВНЫЙ КОНТЕЙНЕР) --- */
+        .label-container {
+            max-width: 800px;
+            width: 100%;
+            border: 4px solid var(--ink);
+            padding: 10px;
+            position: relative;
+            background: transparent;
+            margin-top: 40px;
+        }
+
+        /* Внутренняя рамка (двойная обводка) */
+        .inner-border {
+            border: 2px dashed var(--ink);
+            padding: 60px 40px;
+            text-align: center;
+            position: relative;
+            background: rgba(255,255,255,0.2); /* Легкое высветление центра */
+        }
+
+        /* Декор в углах */
+        .corner {
+            position: absolute;
+            width: 20px; height: 20px;
+            border-color: var(--ink);
+            border-style: solid;
+        }
+        .tl { top: 10px; left: 10px; border-width: 4px 0 0 4px; }
+        .tr { top: 10px; right: 10px; border-width: 4px 4px 0 0; }
+        .bl { bottom: 10px; left: 10px; border-width: 0 0 4px 4px; }
+        .br { bottom: 10px; right: 10px; border-width: 0 4px 4px 0; }
+
+        /* --- ТИПОГРАФИКА --- */
+        .est {
+            font-size: 0.9rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            border-bottom: 2px solid var(--rust);
+            display: inline-block;
+            margin-bottom: 10px;
+            color: var(--rust);
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-family: 'Rye', serif;
+            font-size: 4rem;
+            text-transform: uppercase;
+            line-height: 1;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 0px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .subtitle::before, .subtitle::after {
+            content: "★";
+            color: var(--rust);
+            font-size: 0.8rem;
+        }
+
+        /* --- СЕТКА УСЛУГ (Badge Style) --- */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 50px 0;
+            border-top: 2px solid var(--ink);
+            border-bottom: 2px solid var(--ink);
+            padding: 30px 0;
+        }
+
+        .service-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            transition: 0.3s;
+        }
+        
+        .service-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .icon-circle {
+            width: 60px; height: 60px;
+            border: 2px solid var(--ink);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            background: var(--ink);
+            color: var(--bg);
+            transition: 0.3s;
+        }
+        
+        .service-item:hover .icon-circle {
+            background: var(--rust);
+            border-color: var(--rust);
+            color: #fff;
+        }
+
+        .s-title { font-weight: bold; text-transform: uppercase; margin-bottom: 5px; font-family: 'Rye'; }
+        .s-desc { font-size: 0.9rem; opacity: 0.8; }
+
+        /* --- STAMP (ПЕЧАТЬ КАЧЕСТВА) --- */
+        .stamp {
+            position: absolute;
+            top: 20px; right: 20px;
+            width: 100px; height: 100px;
+            border: 3px double var(--rust);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: var(--rust);
+            text-transform: uppercase;
+            transform: rotate(15deg);
+            opacity: 0.8;
+            mask-image: url("https://www.transparenttextures.com/patterns/grunge-wall.png"); /* Эффект потертости */
+        }
+
+        /* --- ПРОЕКТЫ (СПИСОК) --- */
+        .projects-section {
+            text-align: left;
+            margin-top: 30px;
+        }
+        
+        .project-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dotted var(--ink);
+            padding: 15px 0;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: 0.2s;
+        }
+        .project-row:hover {
+            color: var(--rust);
+            padding-left: 10px;
+        }
+        
+        .p-tag {
+            font-family: 'Rye';
+            font-size: 0.9rem;
+            color: var(--ink);
+            opacity: 0.6;
+        }
+
+        /* --- КНОПКА (ШТАМП) --- */
+        .btn-craft {
+            display: inline-block;
+            margin-top: 50px;
+            background: var(--ink);
+            color: #fff;
+            padding: 15px 40px;
+            font-family: 'Rye', serif;
+            text-decoration: none;
+            text-transform: uppercase;
+            font-size: 1.2rem;
+            border: 2px solid var(--ink);
+            transition: 0.3s;
+            position: relative;
+        }
+        
+        .btn-craft::after {
+            content: "";
+            position: absolute;
+            top: 5px; left: 5px;
+            width: 100%; height: 100%;
+            border: 2px solid var(--ink);
+            z-index: -1;
+            transition: 0.3s;
+        }
+
+        .btn-craft:hover {
+            background: var(--rust);
+            border-color: var(--rust);
+        }
+        .btn-craft:hover::after {
+            top: 0; left: 0;
+            border-color: var(--rust);
+        }
+
+        /* --- FOOTER (Штрихкод) --- */
+        .barcode {
+            margin-top: 50px;
+            font-family: 'Libre Barcode 39', cursive; /* Если подключить шрифт штрихкода */
+            font-size: 3rem;
+            opacity: 0.5;
+            letter-spacing: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .services-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 2.5rem; }
+            .label-container { border: none; padding: 0; }
+            .inner-border { border: 2px solid var(--ink); padding: 30px 15px; }
+            .stamp { display: none; }
+            #cursor { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+
+    <a href="index.html" class="back-ribbon hover-target">
+        ← BACK TO HUB
+    </a>
+
+    <!-- ГЛАВНЫЙ КОНТЕЙНЕР (ЭТИКЕТКА) -->
+    <div class="label-container" data-aos="zoom-in" data-aos-duration="1000">
+        
+        <!-- УГЛОВЫЕ ЭЛЕМЕНТЫ -->
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+
+        <!-- ШТАМП -->
+        <div class="stamp">
+            Premium<br>Quality<br>100%
+        </div>
+
+        <div class="inner-border">
+            <div class="est">Est. 2024 • Hand Coded</div>
+            <h1>The Developer</h1>
+            <div class="subtitle">Full Stack & Automation</div>
+
+            <p style="font-size: 1.1rem; max-width: 600px; margin: 0 auto; line-height: 1.6;">
+                Ручная сборка кода. Только качественные ингредиенты: чистый Python, крепкий Backend и свежий Frontend. Разработано с вниманием к деталям для вашего бизнеса.
+            </p>
+
+            <!-- УСЛУГИ -->
+            <div class="services-grid">
+                <div class="service-item hover-target">
+                    <div class="icon-circle"><i class="fas fa-beer"></i></div> <!-- Иконка пива как метафора -->
+                    <div class="s-title">Bots (IPA)</div>
+                    <div class="s-desc">Intelligent Process Automation via Telegram.</div>
+                </div>
+                <div class="service-item hover-target">
+                    <div class="icon-circle"><i class="fas fa-hammer"></i></div>
+                    <div class="s-title">Web Craft</div>
+                    <div class="s-desc">Custom landing pages & heavy duty scripts.</div>
+                </div>
+                <div class="service-item hover-target">
+                    <div class="icon-circle"><i class="fas fa-anchor"></i></div>
+                    <div class="s-title">Deploy</div>
+                    <div class="s-desc">Docker containers & Server management.</div>
+                </div>
+            </div>
+
+            <!-- ПРОЕКТЫ -->
+            <div class="projects-section">
+                <h3 style="font-family: 'Rye'; text-transform: uppercase; border-bottom: 2px solid var(--ink); display: inline-block; margin-bottom: 20px;">Signature Brews (Projects)</h3>
+                
+                <div class="project-row hover-target">
+                    <span>ShopBot "Dark Lager"</span>
+                    <span class="p-tag">PYTHON / SQL</span>
+                </div>
+                <div class="project-row hover-target">
+                    <span>Portfolio "Pale Ale"</span>
+                    <span class="p-tag">HTML / CSS</span>
+                </div>
+                <div class="project-row hover-target">
+                    <span>Parser "Strong Stout"</span>
+                    <span class="p-tag">SCRIPTS</span>
+                </div>
+            </div>
+
+            <a href="https://t.me/ТВОЙ_НИК" class="btn-craft hover-target">
+                Start Brewing
+            </a>
+            
+            <!-- Штрихкод (имитация полосками) -->
+            <div style="margin-top: 40px; font-weight: bold; letter-spacing: 2px; border-top: 1px solid #000; padding-top: 10px;">
+                || ||| || ||||| || || | ||
+                <br>
+                <span style="font-size: 0.8rem;">CODE-100-PURE</span>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init();
+
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        const targets = document.querySelectorAll('.hover-target, a');
+        targets.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.style.transform = "translate(-50%, -50%) scale(1.5) rotate(45deg)";
+            });
+            el.addEventListener('mouseleave', () => {
+                cursor.style.transform = "translate(-50%, -50%) scale(1) rotate(45deg)";
+            });
+        });
+    </script>
+</body>
+</html>
